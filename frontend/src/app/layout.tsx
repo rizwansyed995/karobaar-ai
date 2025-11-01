@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { CartProvider } from "@/context/CartContext";
+import Navbar from "@/components/Navbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,11 +25,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+    <html lang="en" className="scroll-smooth">
+      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased font-inter">
+        <CartProvider>
+          {/* Global container */}
+          <Navbar/>
+          <div className="p-10">
+            {/* Optional navbar placeholder */}
+
+            {children}
+
+            {/* Optional footer placeholder */}
+          </div>
+        </CartProvider>
       </body>
     </html>
   );
