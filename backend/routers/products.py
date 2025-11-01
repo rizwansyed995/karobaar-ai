@@ -53,17 +53,31 @@ class ProductCreate(BaseModel):
 
 # ====== Logic Functions ======
 def find_products_logic(field_name: str, operator: str, value: str) -> List[dict] | dict:
-    domain = [[field_name, operator, value]]
+    # If no search value is provided, return all products
+    if value.strip() == "":
+        domain = []
+    else:
+        domain = [[field_name, operator, value]]
+
     fields = ["id", "name", "default_code", "qty_available", "list_price", "standard_price", "type"]
     products = call_odoo("product.product", "search_read", {"domain": domain, "fields": fields})
+
     if not products or (isinstance(products, dict) and "error" in products):
         return {"status": "not_found", "message": "No products found."}
     return products
 
+
 # ====== Endpoints ======
 @router.get("/products")
 def list_products(field_name: str = "name", operator: str = "ilike", value: str = ""):
+    """
+    GET /api/products
+    Example:
+    - Get all products: /api/products
+    - Search by name: /api/products?value=chair
+    """
     return find_products_logic(field_name, operator, value)
+
 
 @router.post("/products")
 def create_product(product: ProductCreate):
